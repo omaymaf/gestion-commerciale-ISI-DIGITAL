@@ -1,3 +1,4 @@
+
 using GestionCommerciale.Api.Data;
 using GestionCommerciale.Api.Middleware;
 using GestionCommerciale.Api.Services;
@@ -5,17 +6,30 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Base de données SQL Server
-//builder.Services.AddDbContext<AppDbContext>(options =>
-//    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+var provider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("Default");
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("Default")
-    )
-);
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "La chaîne de connexion Default est manquante."
+    );
+}
 
-// Enregistrement des services (injection de dépendances)
+if (provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString));
+
+    builder.Services.AddDbContext<PostgreSqlDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
+else
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlServer(connectionString));
+}
+
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
@@ -24,20 +38,38 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Autoriser l'application Angular en local et sur Vercel à appeler l'API
-builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
-    policy.WithOrigins(
-        "http://localhost:4200",
-        "https://gestion-commerciale-isi-digitall.vercel.app")
+builder.Services.AddCors(options =>
+    options.AddPolicy("Angular", policy =>
+        policy.WithOrigins(
+            "http://localhost:4200",
+            "https://gestion-commerciale-isi-digitall.vercel.app")
         .AllowAnyHeader()
         .AllowAnyMethod()));
 
 var app = builder.Build();
 
-app.UseMiddleware<ErrorHandlingMiddleware>();   // doit être en premier pour attraper les erreurs
+app.UseMiddleware<ErrorHandlingMiddleware>();
+
+// Appliquer les migrations correspondant au fournisseur sélectionné.
+using (var scope = app.Services.CreateScope())
+{
+    if (provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+    {
+        var db = scope.ServiceProvider.GetRequiredService<PostgreSqlDbContext>();
+        db.Database.Migrate();
+    }
+    else
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.Migrate();
+    }
+}
+
 app.UseSwagger();
 app.UseSwaggerUI();
+
 app.UseCors("Angular");
+
 app.MapControllers();
 
 app.Run();
