@@ -1,0 +1,120 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <aside class="auth-brand-panel">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Zm8-1.7L8.2 8 12 10.2 15.8 8 12 5.8Zm-5 4.2v4.8l3.5 2V12L7 10Zm4.5 2v3.8l1.5.9 1.5-.9V12l-1.5-.9L11.5 12Z"/></svg>
+        </div>
+        <span>Gestion Commerciale</span>
+      </div>
+      <div class="brand-message">
+        <p class="eyebrow">Un espace pour votre activité</p>
+        <h2>Organisez votre quotidien commercial.</h2>
+        <p>Créez votre accès pour gérer clients, produits et commandes simplement.</p>
+      </div>
+      <span class="brand-caption">Gestion commerciale · ISI Digital</span>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-form-content">
+        <p class="eyebrow">Commencez ici</p>
+        <h1>Create Your Account</h1>
+        <p class="auth-subtitle">Rejoignez votre espace de gestion commerciale.</p>
+
+        @if (errorMessage()) {
+          <div class="auth-alert" role="alert">{{ errorMessage() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="name-fields">
+            <div class="auth-field">
+              <label for="register-first-name">First Name</label>
+              <input id="register-first-name" formControlName="firstName" autocomplete="given-name" />
+              @if (submitted() && form.controls.firstName.invalid) {
+                <span class="field-error">Le prénom est obligatoire (100 caractères maximum).</span>
+              }
+            </div>
+            <div class="auth-field">
+              <label for="register-last-name">Last Name</label>
+              <input id="register-last-name" formControlName="lastName" autocomplete="family-name" />
+              @if (submitted() && form.controls.lastName.invalid) {
+                <span class="field-error">Le nom est obligatoire (100 caractères maximum).</span>
+              }
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="register-email">Email</label>
+            <input
+              id="register-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="nom@entreprise.com"
+            />
+            @if (submitted() && form.controls.email.invalid) {
+              <span class="field-error">Saisissez une adresse e-mail valide.</span>
+            }
+          </div>
+
+          <div class="auth-field">
+            <label for="register-password">Password</label>
+            <div class="password-field">
+              <input
+                id="register-password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                aria-describedby="password-hint"
+              />
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+                {{ passwordVisible() ? 'Masquer' : 'Afficher' }}
+              </button>
+            </div>
+            <span id="password-hint" class="field-hint">12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</span>
+            @if (submitted() && form.controls.password.invalid) {
+              <span class="field-error">Le mot de passe ne respecte pas les critères indiqués.</span>
+            }
+          </div>
+
+          <div class="auth-field">
+            <label for="register-confirm-password">Confirm Password</label>
+            <div class="password-field">
+              <input
+                id="register-confirm-password"
+                [type]="confirmationVisible() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+              <button type="button" class="password-toggle" (click)="toggleConfirmationVisibility()">
+                {{ confirmationVisible() ? 'Masquer' : 'Afficher' }}
+              </button>
+            </div>
+            @if (submitted() && form.controls.confirmPassword.invalid) {
+              <span class="field-error">Confirmez votre mot de passe.</span>
+            } @else if (submitted() && form.hasError('passwordsMismatch')) {
+              <span class="field-error">Les mots de passe ne correspondent pas.</span>
+            }
+          </div>
+
+          <button class="auth-submit" type="submit" [disabled]="loading()">
+            {{ loading() ? 'Création…' : 'Create Account' }}
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+        <app-google-sign-in-button
+          [clientId]="googleClientId"
+          buttonText="signup_with"
+          (credential)="signInWithGoogle($event)"
+          (failure)="errorMessage.set($event)"
+        />
+
+        <p class="auth-switch">
+          Already have an account?
+          <a routerLink="/login">Sign In</a>
+        </p>
+      </div>
+    </main>
+  </div>
+</section>

@@ -1,10 +1,12 @@
 ﻿using GestionCommerciale.Api.DTOs;
 using GestionCommerciale.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GestionCommerciale.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/orders")]
 public class OrdersController : ControllerBase
 {

@@ -1,12 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { AuthService } from './auth/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
+    @if (isAuthPage()) {
+      <router-outlet />
+    } @else {
     <div class="app-shell">
       @if (sidebarOpen()) {
         <button
@@ -52,8 +56,8 @@ import { filter } from 'rxjs';
         <div class="sidebar-footer">
           <div class="workspace-avatar" aria-hidden="true">GC</div>
           <div class="workspace-copy">
-            <strong>Gestion Commerciale</strong>
-            <span>Application locale</span>
+            <strong>{{ auth.user()?.firstName }} {{ auth.user()?.lastName }}</strong>
+            <span>{{ auth.user()?.email }}</span>
           </div>
         </div>
       </aside>
@@ -67,17 +71,23 @@ import { filter } from 'rxjs';
             <span class="breadcrumb">{{ breadcrumb() }}</span>
             <h1>{{ pageTitle() }}</h1>
           </div>
+          <button class="secondary-button logout-button" type="button" (click)="logout()">
+            Se déconnecter
+          </button>
         </header>
         <main class="main-content">
           <router-outlet />
         </main>
       </div>
     </div>
+    }
   `,
 })
 export class AppComponent {
   private router = inject(Router);
+  readonly auth = inject(AuthService);
   readonly sidebarOpen = signal(false);
+  readonly isAuthPage = signal(false);
   readonly pageTitle = signal('Tableau de bord');
   readonly breadcrumb = signal('Accueil');
 
@@ -96,14 +106,25 @@ export class AppComponent {
     this.sidebarOpen.set(false);
   }
 
+  logout() {
+    this.auth.logout();
+  }
+
   private updatePageMeta(url: string) {
-    if (url.startsWith('/clients')) {
+    const path = url.split(/[?#]/, 1)[0] ?? url;
+    this.isAuthPage.set(path === '/login' || path === '/register');
+
+    if (this.isAuthPage()) {
+      return;
+    }
+
+    if (path.startsWith('/clients')) {
       this.pageTitle.set(url.includes('/new') ? 'Nouveau client' : url.includes('/edit') ? 'Modifier le client' : url.includes('/clients/') ? 'Détail du client' : 'Clients');
       this.breadcrumb.set('Gestion / Clients');
-    } else if (url.startsWith('/products')) {
+    } else if (path.startsWith('/products')) {
       this.pageTitle.set(url.includes('/new') ? 'Nouveau produit' : url.includes('/edit') ? 'Modifier le produit' : url.includes('/products/') ? 'Détail du produit' : 'Produits');
       this.breadcrumb.set('Gestion / Produits');
-    } else if (url.startsWith('/orders')) {
+    } else if (path.startsWith('/orders')) {
       this.pageTitle.set(url.includes('/new') ? 'Nouvelle commande' : url.includes('/edit') ? 'Modifier la commande' : url.includes('/orders/') ? 'Détail de la commande' : 'Commandes');
       this.breadcrumb.set('Gestion / Commandes');
     } else {

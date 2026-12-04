@@ -1,0 +1,91 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <aside class="auth-brand-panel">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Zm8-1.7L8.2 8 12 10.2 15.8 8 12 5.8Zm-5 4.2v4.8l3.5 2V12L7 10Zm4.5 2v3.8l1.5.9 1.5-.9V12l-1.5-.9L11.5 12Z"/></svg>
+        </div>
+        <span>Gestion Commerciale</span>
+      </div>
+      <div class="brand-message">
+        <p class="eyebrow">Votre activité, en maîtrise</p>
+        <h2>Tout votre commerce. Un seul espace.</h2>
+        <p>Retrouvez vos clients, vos produits et vos commandes au même endroit.</p>
+      </div>
+      <span class="brand-caption">Gestion commerciale · ISI Digital</span>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-form-content">
+        <p class="eyebrow">Ravi de vous revoir</p>
+        <h1>Welcome Back</h1>
+        <p class="auth-subtitle">Connectez-vous à votre espace de gestion commerciale.</p>
+
+        @if (errorMessage()) {
+          <div class="auth-alert" role="alert">{{ errorMessage() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="auth-field">
+            <label for="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="nom@entreprise.com"
+              [attr.aria-invalid]="submitted() && form.controls.email.invalid"
+            />
+            @if (submitted() && form.controls.email.hasError('required')) {
+              <span class="field-error">L’adresse e-mail est obligatoire.</span>
+            } @else if (submitted() && form.controls.email.hasError('email')) {
+              <span class="field-error">Saisissez une adresse e-mail valide.</span>
+            }
+          </div>
+
+          <div class="auth-field">
+            <label for="login-password">Password</label>
+            <div class="password-field">
+              <input
+                id="login-password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Votre mot de passe"
+                [attr.aria-invalid]="submitted() && form.controls.password.invalid"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              >
+                {{ passwordVisible() ? 'Masquer' : 'Afficher' }}
+              </button>
+            </div>
+            @if (submitted() && form.controls.password.invalid) {
+              <span class="field-error">Le mot de passe est obligatoire.</span>
+            }
+          </div>
+
+          <button class="auth-submit" type="submit" [disabled]="loading()">
+            {{ loading() ? 'Connexion…' : 'Sign In' }}
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+        <app-google-sign-in-button
+          [clientId]="googleClientId"
+          buttonText="continue_with"
+          (credential)="signInWithGoogle($event)"
+          (failure)="errorMessage.set($event)"
+        />
+
+        <p class="auth-switch">
+          Don't have an account?
+          <a routerLink="/register">Sign Up</a>
+        </p>
+      </div>
+    </main>
+  </div>
+</section>

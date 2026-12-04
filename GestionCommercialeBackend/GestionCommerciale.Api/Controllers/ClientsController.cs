@@ -1,10 +1,12 @@
 ﻿using GestionCommerciale.Api.Models;
 using GestionCommerciale.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GestionCommerciale.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/clients")]
 public class ClientsController : ControllerBase
 {
