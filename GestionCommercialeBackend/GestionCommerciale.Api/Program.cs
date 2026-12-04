@@ -18,9 +18,13 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Autoriser l'application Angular (port 4200) à appeler l'API
+// Autoriser l'application Angular en local et sur Vercel à appeler l'API
 builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
-    policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(
+        "http://localhost:4200",
+        "https://gestion-commerciale-isi-digitall.vercel.app")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
 
 var app = builder.Build();
 

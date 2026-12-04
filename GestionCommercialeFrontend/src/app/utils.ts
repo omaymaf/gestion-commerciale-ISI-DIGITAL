@@ -1,4 +1,6 @@
-export const API_URL = 'http://localhost:5000/api';
+import { environment } from '../environments/environment';
+
+export const API_URL = `${environment.apiUrl}/api`;
 export const VAT_RATE = 0.19;
 export const LOW_STOCK_THRESHOLD = 5;
 
