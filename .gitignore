@@ -1,0 +1,27 @@
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# ASP.NET Core
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# VS Code
+.vscode/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers de configuration sensibles
+.env
+.env.*
+!.env.example
+appsettings.Local.json
